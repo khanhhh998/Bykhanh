@@ -1,0 +1,71 @@
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local Window = Library.CreateLib("Blox Fruit Menu", "DarkTheme")
+
+-- Tab chính
+local Tab = Window:NewTab("Main")
+local Section = Tab:NewSection("Auto Farm")
+
+Section:NewToggle("Auto Farm Quái", "Tự động farm quái", function(v)
+    getgenv().AutoFarm = v
+    while getgenv().AutoFarm do wait()
+        -- code auto farm
+        pcall(function()
+            local plr = game.Players.LocalPlayer
+            local char = plr.Character or plr.CharacterAdded:Wait()
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            -- tìm quái gần nhất
+            for _,mob in pairs(game:GetService("Workspace").Enemies:GetChildren()) do
+                if mob:FindFirstChild("Humanoid") and mob.Humanoid.Health > 0 then
+                    char.HumanoidRootPart.CFrame = mob.HumanoidRootPart.CFrame * CFrame.new(0,0,5)
+                    game:GetService("VirtualUser"):Button1Down(Vector2.new(),workspace.CurrentCamera.CFrame)
+                    wait(0.1)
+                end
+            end
+        end)
+    end
+end)
+
+Section:NewToggle("Auto Chest", "Tự động nhặt rương", function(v)
+    getgenv().AutoChest = v
+    while getgenv().AutoChest do wait(1)
+        for _,obj in pairs(game.Workspace:GetChildren()) do
+            if string.find(obj.Name:lower(), "chest") then
+                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = obj.CFrame
+                wait(0.5)
+            end
+        end
+    end
+end)
+
+-- Tab tiện ích
+local Tab2 = Window:NewTab("Utility")
+local Section2 = Tab2:NewSection("ESP + Teleport")
+
+Section2:NewButton("ESP Chest", "Hiện tất cả chest", function()
+    for _,obj in pairs(game.Workspace:GetChildren()) do
+        if string.find(obj.Name:lower(), "chest") then
+            local esp = Instance.new("BillboardGui", obj)
+            esp.Size = UDim2.new(0,100,0,50)
+            esp.AlwaysOnTop = true
+            local text = Instance.new("TextLabel", esp)
+            text.Size = UDim2.new(1,0,1,0)
+            text.Text = "CHEST"
+            text.TextColor3 = Color3.fromRGB(255,255,0)
+        end
+    end
+end)
+
+Section2:NewDropdown("Teleport Island", "Dịch chuyển nhanh", {"Start Island","Marine","Jungle","Desert"}, function(place)
+    local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
+    if place == "Start Island" then
+        hrp.CFrame = CFrame.new(1100,50,1100)
+    elseif place == "Marine" then
+        hrp.CFrame = CFrame.new(-500,50,2000)
+    elseif place == "Jungle" then
+        hrp.CFrame = CFrame.new(1000,20,-1000)
+    elseif place == "Desert" then
+        hrp.CFrame = CFrame.new(2000,50,-1500)
+    end
+end)
+
+Library:ToggleUI()
